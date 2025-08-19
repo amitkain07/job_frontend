@@ -14,25 +14,37 @@ const Job = () => {
     try {
       const token = localStorage.getItem("token");
       if (!token) throw new Error("Unauthorized: No token found");
-      const res = await axios.post(
-        "https://job-backend-smoky.vercel.app/api/v1/jobs",
-        {
-          company,
-          position,
-          status,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
+
+      let res;
+
+      if (useMockJobs) {
+        console.log("Creating job with mock API");
+        res = await mockAuth.createJob({ company, position, status }, token);
+      } else {
+        console.log("Creating job with real API");
+        res = await axios.post(
+          "https://job-backend-smoky.vercel.app/api/v1/jobs",
+          {
+            company,
+            position,
+            status,
           },
-        }
-      );
-      setCompany('')
-      setPosition('')
-      setStatus('pending')
-      console.log(res.data);
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+      }
+
+      setCompany('');
+      setPosition('');
+      setStatus('pending');
+      console.log("Job created:", res.data);
+      alert("Job created successfully!");
     } catch (error) {
-      console.log(error);
+      console.error("Error creating job:", error);
+      alert("Error creating job: " + (error.response?.data?.message || error.message));
     }
   };
   

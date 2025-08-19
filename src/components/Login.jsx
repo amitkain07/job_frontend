@@ -55,18 +55,27 @@ const Login = () => {
       console.log("Login successful");
     } catch (error) {
       console.error("Login failed:", error);
+      console.error("Error response:", error.response?.data);
+      console.error("Error status:", error.response?.status);
+      console.error("Error headers:", error.response?.headers);
 
       // Display user-friendly error message
       if (error.response?.data?.message) {
         setError(error.response.data.message);
+      } else if (error.response?.data?.error) {
+        setError(error.response.data.error);
       } else if (error.response?.status === 401) {
-        setError("Invalid email or password");
+        setError("Invalid email or password. Please check your credentials.");
       } else if (error.response?.status === 400) {
-        setError("Please check your email and password");
+        setError("Bad request. Please check your email and password format.");
+      } else if (error.response?.status === 404) {
+        setError("Login endpoint not found. Please contact support.");
+      } else if (error.response?.status >= 500) {
+        setError("Server error. Please try again later.");
       } else if (error.code === 'NETWORK_ERROR' || !error.response) {
         setError("Network error. Please check your connection and try again.");
       } else {
-        setError("Login failed. Please try again.");
+        setError(`Login failed: ${error.message}`);
       }
     } finally {
       setIsLoading(false);

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../index.css";
 import axios from "axios";
+import { mockAuth } from "../services/mockAuth";
 
 const Login = () => {
   const [email, setEmail] = useState("");

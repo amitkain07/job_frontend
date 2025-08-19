@@ -12,6 +12,10 @@ const SingleJob = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [company, setCompany] = useState("");
   const [position, setPosition] = useState("");
+  const [status, setStatus] = useState("pending");
+  const [useMockJobs, setUseMockJobs] = useState(true); // Default to mock since API is broken
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const { id } = useParams();
   const navigate = useNavigate();
 

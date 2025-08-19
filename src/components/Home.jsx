@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { VscAzureDevops } from "react-icons/vsc";
 import { Link } from "react-router-dom";
+import { mockAuth } from "../services/mockAuth";
 
 const Home = () => {
   const [data, setData] = useState([]);

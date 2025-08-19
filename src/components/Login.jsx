@@ -12,6 +12,16 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setIsLoading(true);
+
+    // Basic validation
+    if (!email || !password) {
+      setError("Please fill in all fields");
+      setIsLoading(false);
+      return;
+    }
+
     try {
       const res = await axios.post(
         "https://job-backend-smoky.vercel.app/api/v1/auth/login",
@@ -20,17 +30,37 @@ const Login = () => {
           password,
         }
       );
+
       // Get JWT token from response
       const token = res.data.token;
+
+      if (!token) {
+        throw new Error("No token received from server");
+      }
 
       // Save token in localStorage
       localStorage.setItem("token", token);
       setEmail("");
       setPassword("");
-      navigate("/dashboard", {replace : true});
-      console.log("login successfull");
+      navigate("/dashboard", { replace: true });
+      console.log("Login successful");
     } catch (error) {
-      console.log("login failed ", error.message);
+      console.error("Login failed:", error);
+
+      // Display user-friendly error message
+      if (error.response?.data?.message) {
+        setError(error.response.data.message);
+      } else if (error.response?.status === 401) {
+        setError("Invalid email or password");
+      } else if (error.response?.status === 400) {
+        setError("Please check your email and password");
+      } else if (error.code === 'NETWORK_ERROR' || !error.response) {
+        setError("Network error. Please check your connection and try again.");
+      } else {
+        setError("Login failed. Please try again.");
+      }
+    } finally {
+      setIsLoading(false);
     }
   };
 

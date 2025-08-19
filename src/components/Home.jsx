@@ -52,7 +52,21 @@ const Home = () => {
   return (
     <div className="p-6 relative">
       <h2 className="text-2xl font-semibold text-center mb-6">Job Listings</h2>
-       <Link className="absolute top-2 right-4" to='/job'>Create job</Link>
+      <Link className="absolute top-2 right-4" to='/job'>Create job</Link>
+
+      <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded">
+        <label className="flex items-center space-x-2">
+          <input
+            type="checkbox"
+            checked={useMockJobs}
+            onChange={(e) => setUseMockJobs(e.target.checked)}
+            className="rounded"
+          />
+          <span className="text-sm text-yellow-800">
+            Use Mock Jobs (API is having issues)
+          </span>
+        </label>
+      </div>
       {data.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {data.map((item) => (

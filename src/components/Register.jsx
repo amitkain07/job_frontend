@@ -119,6 +119,20 @@ const Register = () => {
         <h2 className="text-2xl font-semibold text-center text-gray-700 mb-6">
           Register
         </h2>
+        <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded">
+          <label className="flex items-center space-x-2">
+            <input
+              type="checkbox"
+              checked={useMockAuth}
+              onChange={(e) => setUseMockAuth(e.target.checked)}
+              className="rounded"
+            />
+            <span className="text-sm text-yellow-800">
+              Use Mock Authentication (API is having issues)
+            </span>
+          </label>
+        </div>
+
         <form className="space-y-4" onSubmit={handleSubmit}>
           {error && (
             <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">

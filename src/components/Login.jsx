@@ -140,6 +140,36 @@ const Login = () => {
             Register here
           </Link>
         </div>
+
+        {/* Debug section - remove in production */}
+        <div className="mt-4 text-center">
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                console.log("Testing API connectivity...");
+                const response = await fetch("https://job-backend-smoky.vercel.app/api/v1/auth/login", {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({
+                    email: "test@test.com",
+                    password: "test123"
+                  })
+                });
+                console.log("API Response status:", response.status);
+                const data = await response.text();
+                console.log("API Response body:", data);
+              } catch (err) {
+                console.error("API Test failed:", err);
+              }
+            }}
+            className="text-xs text-gray-500 underline"
+          >
+            Test API (Debug)
+          </button>
+        </div>
       </div>
     </div>
   );

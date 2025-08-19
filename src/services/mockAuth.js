@@ -16,6 +16,17 @@ const saveUsers = (users) => {
   localStorage.setItem(USERS_KEY, JSON.stringify(users));
 };
 
+// Helper to get jobs from localStorage
+const getJobs = () => {
+  const jobs = localStorage.getItem(JOBS_KEY);
+  return jobs ? JSON.parse(jobs) : [];
+};
+
+// Helper to save jobs to localStorage
+const saveJobs = (jobs) => {
+  localStorage.setItem(JOBS_KEY, JSON.stringify(jobs));
+};
+
 // Generate mock JWT token
 const generateToken = (user) => {
   const payload = {

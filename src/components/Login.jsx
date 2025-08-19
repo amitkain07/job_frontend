@@ -23,13 +23,22 @@ const Login = () => {
     }
 
     try {
+      console.log("Attempting login with:", { email, password: "***" });
+
       const res = await axios.post(
         "https://job-backend-smoky.vercel.app/api/v1/auth/login",
         {
           email,
           password,
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+          }
         }
       );
+
+      console.log("Login response:", res.data);
 
       // Get JWT token from response
       const token = res.data.token;

@@ -27,18 +27,26 @@ const Login = () => {
     try {
       console.log("Attempting login with:", { email, password: "***" });
 
-      const res = await axios.post(
-        "https://job-backend-smoky.vercel.app/api/v1/auth/login",
-        {
-          email,
-          password,
-        },
-        {
-          headers: {
-            'Content-Type': 'application/json',
+      let res;
+
+      if (useMockAuth) {
+        console.log("Using mock authentication");
+        res = await mockAuth.login({ email, password });
+      } else {
+        console.log("Using real API");
+        res = await axios.post(
+          "https://job-backend-smoky.vercel.app/api/v1/auth/login",
+          {
+            email,
+            password,
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            }
           }
-        }
-      );
+        );
+      }
 
       console.log("Login response:", res.data);
 

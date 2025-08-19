@@ -59,10 +59,14 @@ const Login = () => {
 
       // Save token in localStorage
       localStorage.setItem("token", token);
+      console.log("Token saved to localStorage:", token);
+
       setEmail("");
       setPassword("");
+
+      console.log("Navigating to dashboard...");
       navigate("/dashboard", { replace: true });
-      console.log("Login successful");
+      console.log("Login successful - navigation triggered");
     } catch (error) {
       console.error("Login failed:", error);
       console.error("Error response:", error.response?.data);

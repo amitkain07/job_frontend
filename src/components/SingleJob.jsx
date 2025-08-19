@@ -97,16 +97,27 @@ const SingleJob = () => {
     e.preventDefault();
     try {
       const token = localStorage.getItem("token");
-      const res = await axios.patch(
-        `https://job-backend-smoky.vercel.app/api/v1/jobs/${id}`,
-        { company, position },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+
+      let res;
+
+      if (useMockJobs) {
+        console.log("Updating job with mock API, ID:", id);
+        res = await mockAuth.updateJob(id, { company, position, status }, token);
+      } else {
+        console.log("Updating job with real API, ID:", id);
+        res = await axios.patch(
+          `https://job-backend-smoky.vercel.app/api/v1/jobs/${id}`,
+          { company, position, status },
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+      }
 
       setData(res.data);
       setIsEditing(false); // Hide form after successful update
+      alert("Job updated successfully!");
     } catch (error) {
-      console.log(error.message);
+      console.error("Error updating job:", error);
+      alert("Error updating job: " + (error.response?.data?.message || error.message));
     }
   };
 

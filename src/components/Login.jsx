@@ -71,6 +71,11 @@ const Login = () => {
           Login
         </h2>
         <form className="space-y-4" onSubmit={handleSubmit}>
+          {error && (
+            <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+              {error}
+            </div>
+          )}
           <div>
             <label htmlFor="email" className="block text-gray-600 font-medium">
               Email:

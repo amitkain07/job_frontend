@@ -2,6 +2,7 @@
 // This stores data in localStorage and simulates API responses
 
 const USERS_KEY = 'mock_users';
+const JOBS_KEY = 'mock_jobs';
 const TOKEN_KEY = 'auth_token';
 
 // Helper to get users from localStorage

@@ -49,19 +49,27 @@ const Register = () => {
     try {
       console.log("Attempting registration with:", { name, email, password: "***" });
 
-      const res = await axios.post(
-        "https://job-backend-smoky.vercel.app/api/v1/auth/register",
-        {
-          name,
-          email,
-          password,
-        },
-        {
-          headers: {
-            'Content-Type': 'application/json',
+      let res;
+
+      if (useMockAuth) {
+        console.log("Using mock authentication");
+        res = await mockAuth.register({ name, email, password });
+      } else {
+        console.log("Using real API");
+        res = await axios.post(
+          "https://job-backend-smoky.vercel.app/api/v1/auth/register",
+          {
+            name,
+            email,
+            password,
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            }
           }
-        }
-      );
+        );
+      }
 
       console.log("Registration response:", res.data);
 

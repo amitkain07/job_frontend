@@ -10,6 +10,7 @@ const Register = () => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [useMockAuth, setUseMockAuth] = useState(true); // Default to mock auth since API is broken
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {

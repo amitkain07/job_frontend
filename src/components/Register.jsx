@@ -6,26 +6,99 @@ const Register = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const navigate = useNavigate()
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setSuccess("");
+    setIsLoading(true);
+
+    // Basic validation
+    if (!name || !email || !password) {
+      setError("Please fill in all fields");
+      setIsLoading(false);
+      return;
+    }
+
+    if (name.length < 2) {
+      setError("Name must be at least 2 characters long");
+      setIsLoading(false);
+      return;
+    }
+
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters long");
+      setIsLoading(false);
+      return;
+    }
+
+    // Email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setError("Please enter a valid email address");
+      setIsLoading(false);
+      return;
+    }
+
     try {
+      console.log("Attempting registration with:", { name, email, password: "***" });
+
       const res = await axios.post(
         "https://job-backend-smoky.vercel.app/api/v1/auth/register",
         {
           name,
           email,
           password,
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+          }
         }
       );
-      setName('')
-      setEmail('')
-      setPassword('')
-      console.log("registration successfull", );
-      navigate('/login')
+
+      console.log("Registration response:", res.data);
+
+      setName('');
+      setEmail('');
+      setPassword('');
+      setSuccess("Registration successful! Redirecting to login...");
+
+      // Delay navigation to show success message
+      setTimeout(() => {
+        navigate('/login');
+      }, 2000);
+
     } catch (error) {
-      console.log("registration failed", error.response?.data || error.message);
+      console.error("Registration failed:", error);
+      console.error("Error response:", error.response?.data);
+      console.error("Error status:", error.response?.status);
+      console.error("Error headers:", error.response?.headers);
+
+      // Display user-friendly error message
+      if (error.response?.data?.message) {
+        setError(error.response.data.message);
+      } else if (error.response?.data?.error) {
+        setError(error.response.data.error);
+      } else if (error.response?.status === 400) {
+        setError("Invalid registration data. Please check your information.");
+      } else if (error.response?.status === 409) {
+        setError("Email already exists. Please use a different email or try logging in.");
+      } else if (error.response?.status === 422) {
+        setError("Invalid email format or password requirements not met.");
+      } else if (error.response?.status >= 500) {
+        setError(`Server error (${error.response?.status}). Please try again later or contact support.`);
+      } else if (error.code === 'NETWORK_ERROR' || !error.response) {
+        setError("Network error. Please check your connection and try again.");
+      } else {
+        setError(`Registration failed: ${error.message}`);
+      }
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -36,6 +109,16 @@ const Register = () => {
           Register
         </h2>
         <form className="space-y-4" onSubmit={handleSubmit}>
+          {error && (
+            <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+              {error}
+            </div>
+          )}
+          {success && (
+            <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
+              {success}
+            </div>
+          )}
           <div>
             <label htmlFor="name" className="block text-gray-600 font-medium">
               Name:
@@ -83,16 +166,48 @@ const Register = () => {
           </div>
           <button
             type="submit"
-            className="w-full bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700 transition duration-300"
+            disabled={isLoading}
+            className="w-full bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700 transition duration-300 disabled:bg-blue-300 disabled:cursor-not-allowed"
           >
-            Register
+            {isLoading ? "Registering..." : "Register"}
           </button>
         </form>
         <div className="text-center mt-4">
-          <span className="text-gray-600">alredy register </span>{" "}
+          <span className="text-gray-600">Already registered? </span>{" "}
           <Link className="text-blue-600 hover:underline" to="/login">
             Login here
           </Link>
+        </div>
+
+        {/* Debug section - remove in production */}
+        <div className="mt-4 text-center">
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                console.log("Testing registration API connectivity...");
+                const response = await fetch("https://job-backend-smoky.vercel.app/api/v1/auth/register", {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({
+                    name: "Test User",
+                    email: "test@example.com",
+                    password: "test123456"
+                  })
+                });
+                console.log("API Response status:", response.status);
+                const data = await response.text();
+                console.log("API Response body:", data);
+              } catch (err) {
+                console.error("API Test failed:", err);
+              }
+            }}
+            className="text-xs text-gray-500 underline"
+          >
+            Test Registration API (Debug)
+          </button>
         </div>
       </div>
     </div>

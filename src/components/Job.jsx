@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+import { mockAuth } from "../services/mockAuth";
 
 const Job = () => {
   const [company, setCompany] = useState("");

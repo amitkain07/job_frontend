@@ -7,6 +7,7 @@ const Job = () => {
   const [company, setCompany] = useState("");
   const [position, setPosition] = useState("");
   const [status, setStatus] = useState("pending");
+  const [useMockJobs, setUseMockJobs] = useState(true); // Default to mock since API is broken
 
   const handleSubmit = async (e) => {
     e.preventDefault();

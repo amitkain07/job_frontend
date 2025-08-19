@@ -91,7 +91,8 @@ const Job = () => {
           </button>
         </form>
       </div>
-      <Link  className='absolute top-2 right-4' to='/dashboard'
+      <Link className='absolute top-2 right-4' to='/dashboard'>
+        Dashboard
       </Link>
     </div>
   );

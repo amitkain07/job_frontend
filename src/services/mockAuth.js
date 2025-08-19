@@ -134,5 +134,247 @@ export const mockAuth = {
     } catch {
       return null;
     }
+  },
+
+  // Get all jobs for the current user
+  getJobs: async (token) => {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        try {
+          // Verify token
+          const payload = JSON.parse(atob(token));
+          if (payload.exp * 1000 < Date.now()) {
+            reject({
+              response: {
+                status: 401,
+                data: { message: "Token expired" }
+              }
+            });
+            return;
+          }
+
+          const jobs = getJobs();
+          // Filter jobs for the current user
+          const userJobs = jobs.filter(job => job.userId === payload.id);
+
+          resolve({
+            data: {
+              jobs: userJobs,
+              count: userJobs.length
+            }
+          });
+        } catch (error) {
+          reject({
+            response: {
+              status: 401,
+              data: { message: "Invalid token" }
+            }
+          });
+        }
+      }, 500); // Simulate network delay
+    });
+  },
+
+  // Create a new job
+  createJob: async (jobData, token) => {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        try {
+          // Verify token
+          const payload = JSON.parse(atob(token));
+          if (payload.exp * 1000 < Date.now()) {
+            reject({
+              response: {
+                status: 401,
+                data: { message: "Token expired" }
+              }
+            });
+            return;
+          }
+
+          const jobs = getJobs();
+
+          const newJob = {
+            _id: Date.now().toString(),
+            company: jobData.company,
+            position: jobData.position,
+            status: jobData.status || 'pending',
+            userId: payload.id,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          };
+
+          jobs.push(newJob);
+          saveJobs(jobs);
+
+          resolve({
+            data: {
+              job: newJob,
+              message: "Job created successfully"
+            }
+          });
+        } catch (error) {
+          reject({
+            response: {
+              status: 401,
+              data: { message: "Invalid token" }
+            }
+          });
+        }
+      }, 500); // Simulate network delay
+    });
+  },
+
+  // Get a single job by ID
+  getJobById: async (jobId, token) => {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        try {
+          // Verify token
+          const payload = JSON.parse(atob(token));
+          if (payload.exp * 1000 < Date.now()) {
+            reject({
+              response: {
+                status: 401,
+                data: { message: "Token expired" }
+              }
+            });
+            return;
+          }
+
+          const jobs = getJobs();
+          const job = jobs.find(j => j._id === jobId && j.userId === payload.id);
+
+          if (!job) {
+            reject({
+              response: {
+                status: 404,
+                data: { message: "Job not found" }
+              }
+            });
+            return;
+          }
+
+          resolve({
+            data: { job }
+          });
+        } catch (error) {
+          reject({
+            response: {
+              status: 401,
+              data: { message: "Invalid token" }
+            }
+          });
+        }
+      }, 500); // Simulate network delay
+    });
+  },
+
+  // Update a job
+  updateJob: async (jobId, jobData, token) => {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        try {
+          // Verify token
+          const payload = JSON.parse(atob(token));
+          if (payload.exp * 1000 < Date.now()) {
+            reject({
+              response: {
+                status: 401,
+                data: { message: "Token expired" }
+              }
+            });
+            return;
+          }
+
+          const jobs = getJobs();
+          const jobIndex = jobs.findIndex(j => j._id === jobId && j.userId === payload.id);
+
+          if (jobIndex === -1) {
+            reject({
+              response: {
+                status: 404,
+                data: { message: "Job not found" }
+              }
+            });
+            return;
+          }
+
+          // Update job
+          jobs[jobIndex] = {
+            ...jobs[jobIndex],
+            ...jobData,
+            updatedAt: new Date().toISOString()
+          };
+
+          saveJobs(jobs);
+
+          resolve({
+            data: {
+              job: jobs[jobIndex],
+              message: "Job updated successfully"
+            }
+          });
+        } catch (error) {
+          reject({
+            response: {
+              status: 401,
+              data: { message: "Invalid token" }
+            }
+          });
+        }
+      }, 500); // Simulate network delay
+    });
+  },
+
+  // Delete a job
+  deleteJob: async (jobId, token) => {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        try {
+          // Verify token
+          const payload = JSON.parse(atob(token));
+          if (payload.exp * 1000 < Date.now()) {
+            reject({
+              response: {
+                status: 401,
+                data: { message: "Token expired" }
+              }
+            });
+            return;
+          }
+
+          const jobs = getJobs();
+          const jobIndex = jobs.findIndex(j => j._id === jobId && j.userId === payload.id);
+
+          if (jobIndex === -1) {
+            reject({
+              response: {
+                status: 404,
+                data: { message: "Job not found" }
+              }
+            });
+            return;
+          }
+
+          // Remove job
+          jobs.splice(jobIndex, 1);
+          saveJobs(jobs);
+
+          resolve({
+            data: {
+              message: "Job deleted successfully"
+            }
+          });
+        } catch (error) {
+          reject({
+            response: {
+              status: 401,
+              data: { message: "Invalid token" }
+            }
+          });
+        }
+      }, 500); // Simulate network delay
+    });
   }
 };

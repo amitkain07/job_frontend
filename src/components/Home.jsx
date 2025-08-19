@@ -8,6 +8,7 @@ const Home = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [useMockJobs, setUseMockJobs] = useState(true); // Default to mock since API is broken
 
   useEffect(() => {
     const getData = async () => {

@@ -5,6 +5,7 @@ import {
   MdOutlineDeleteOutline,
   MdSystemSecurityUpdateGood,
 } from "react-icons/md";
+import { mockAuth } from "../services/mockAuth";
 
 const SingleJob = () => {
   const [data, setData] = useState(null);

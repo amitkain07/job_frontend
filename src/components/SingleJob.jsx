@@ -22,23 +22,45 @@ const SingleJob = () => {
   useEffect(() => {
     const getData = async () => {
       try {
+        setLoading(true);
+        setError(null);
         const token = localStorage.getItem("token");
-        const res = await axios.get(
-          `https://job-backend-smoky.vercel.app/api/v1/jobs/${id}`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
-        );
+
+        if (!token) {
+          throw new Error("No token found");
+        }
+
+        let res;
+
+        if (useMockJobs) {
+          console.log("Fetching job with mock API, ID:", id);
+          res = await mockAuth.getJobById(id, token);
+        } else {
+          console.log("Fetching job with real API, ID:", id);
+          res = await axios.get(
+            `https://job-backend-smoky.vercel.app/api/v1/jobs/${id}`,
+            {
+              headers: { Authorization: `Bearer ${token}` },
+            }
+          );
+        }
+
+        console.log("Job data received:", res.data);
         setData(res.data);
         setCompany(res.data.job.company);
         setPosition(res.data.job.position);
+        setStatus(res.data.job.status || "pending");
       } catch (error) {
-        console.log(error.message);
+        console.error("Error fetching job:", error);
+        setError(error.response?.data?.message || error.message || "Job not found");
+        setData(null);
+      } finally {
+        setLoading(false);
       }
     };
 
     getData();
-  }, [id]);
+  }, [id, useMockJobs]);
 
   const handleDelete = async () => {
     try {

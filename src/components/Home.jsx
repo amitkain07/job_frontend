@@ -15,23 +15,35 @@ const Home = () => {
       try {
         const token = localStorage.getItem("token");
         if (!token) throw new Error("Unauthorized: No token found");
-        const res = await axios.get(
-          "https://job-backend-smoky.vercel.app/api/v1/jobs",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+
+        let res;
+
+        if (useMockJobs) {
+          console.log("Using mock jobs");
+          res = await mockAuth.getJobs(token);
+        } else {
+          console.log("Using real API for jobs");
+          res = await axios.get(
+            "https://job-backend-smoky.vercel.app/api/v1/jobs",
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+        }
+
         setData(res.data.jobs || []);
+        console.log("Jobs loaded:", res.data.jobs);
       } catch (error) {
+        console.error("Error fetching jobs:", error);
         setError(error.response?.data?.message || "Error fetching jobs");
       } finally {
         setLoading(false);
       }
     };
     getData();
-  }, []);
+  }, [useMockJobs]);
 
   if (loading) return <div className="text-center mt-5">Loading...</div>;
   if (error)

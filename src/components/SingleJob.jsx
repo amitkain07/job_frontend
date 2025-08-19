@@ -63,20 +63,33 @@ const SingleJob = () => {
   }, [id, useMockJobs]);
 
   const handleDelete = async () => {
+    if (!confirm("Are you sure you want to delete this job?")) {
+      return;
+    }
+
     try {
       const token = localStorage.getItem("token");
       if (!token) throw new Error("Unauthorized: No token found");
-      await axios.delete(
-        `https://job-backend-smoky.vercel.app/api/v1/jobs/${id}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+
+      if (useMockJobs) {
+        console.log("Deleting job with mock API, ID:", id);
+        await mockAuth.deleteJob(id, token);
+      } else {
+        console.log("Deleting job with real API, ID:", id);
+        await axios.delete(
+          `https://job-backend-smoky.vercel.app/api/v1/jobs/${id}`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+      }
 
       setData(null);
+      alert("Job deleted successfully!");
       navigate("/dashboard"); // Redirect user to the jobs page
     } catch (error) {
-      console.log(error.message);
+      console.error("Error deleting job:", error);
+      alert("Error deleting job: " + (error.response?.data?.message || error.message));
     }
   };
 

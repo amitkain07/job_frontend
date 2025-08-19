@@ -78,6 +78,7 @@ const Register = () => {
       console.error("Error response:", error.response?.data);
       console.error("Error status:", error.response?.status);
       console.error("Error headers:", error.response?.headers);
+      console.error("Full error object:", JSON.stringify(error.response, null, 2));
 
       // Display user-friendly error message
       if (error.response?.data?.message) {
